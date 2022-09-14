@@ -3,6 +3,8 @@ package de.vanpeeheinz.midi.blueline.reader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.charset.Charset;
+import java.util.Arrays;
 
 public class BluelinePatchReader {
 	private static final int PATCHNAME_LENGTH = 12;
@@ -51,6 +53,10 @@ public class BluelinePatchReader {
 		file = new File(string);
 	}
 
+	public BluelinePatchReader(byte[] bytes) {
+		this.bytes = bytes.clone();
+	}
+
 	public boolean readAndStore() {
 		try (FileInputStream fis = new FileInputStream(file)) {
 			bytes = new byte[512];
@@ -67,48 +73,17 @@ public class BluelinePatchReader {
 		return read;
 	}
 
-	public byte[] getBytes() {
-		return bytes.clone();
-	}
-
-	public String getPatchName() {
-
-		return new String(bytes, 0, PATCHNAME_LENGTH);
-	}
-
-	public byte getDiskantMSB() {
-		return bytes[DISKANT_MSB_POS];
-	}
-
-	public byte getDiskantLSB() {
-		return bytes[DISKANT_LSB_POS];
-	}
-
-	public byte getDiskantProgramChange() {
-		return bytes[DISKANT_PROGRAM_CHANGE_POS];
-	}
-
-	public byte getSplitMSB() {
-		return bytes[SPLIT_MSB_POS];
-	}
-
-	public byte getSplitLSB() {
-		return bytes[SPLIT_LSB_POS];
-	}
-
-	public byte getSplitProgramChange() {
-		return bytes[SPLIT_PROGRAM_CHANGE_POS];
-	}
-
-	public byte getChordMSB() {
-		return bytes[CHORDS_MSB_POS];
-	}
-
-	public byte getChordLSB() {
-		return bytes[CHORDS_LSB_POS];
-	}
-
-	public byte getChordProgramChange() {
-		return bytes[CHORDS_PROGRAM_CHANGE_POS];
+	public Patch getPatch() {
+		byte[] patchNameBytes = Arrays.copyOf(bytes, PATCHNAME_LENGTH);
+		return new Patch(new String(patchNameBytes, Charset.forName("iso8859-2")), //
+				bytes[DISKANT_MSB_POS], bytes[DISKANT_LSB_POS], bytes[DISKANT_PROGRAM_CHANGE_POS], //
+				bytes[CHORDS_MSB_POS], bytes[CHORDS_LSB_POS], bytes[CHORDS_PROGRAM_CHANGE_POS], //
+				bytes[BASS1_MSB_POS], bytes[BASS1_LSB_POS], bytes[BASS1_PROGRAM_CHANGE_POS], //
+				bytes[BASS2_MSB_POS], bytes[BASS2_LSB_POS], bytes[BASS2_PROGRAM_CHANGE_POS], //
+				bytes[HIGH_MSB_POS], bytes[HIGH_LSB_POS], bytes[HIGH_PROGRAM_CHANGE_POS], //
+				bytes[LOW_MSB_POS], bytes[LOW_LSB_POS], bytes[LOW_PROGRAM_CHANGE_POS], //
+				bytes[DRUMS_MSB_POS], bytes[DRUMS_LSB_POS], bytes[DRUMS_PROGRAM_CHANGE_POS], //
+				bytes[SAMPLE_MSB_POS], bytes[SAMPLE_LSB_POS], bytes[SAMPLE_PROGRAM_CHANGE_POS], //
+				bytes[SPLIT_MSB_POS], bytes[SPLIT_LSB_POS], bytes[SPLIT_PROGRAM_CHANGE_POS]);
 	}
 }
