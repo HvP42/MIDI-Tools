@@ -1,4 +1,10 @@
-Simple Java based tool that reads blueline patch bank data and outputs the data in csv format.
-Can be used to see which sounds were selected for the channels 1(Discant1), 2(chords), 3 (Bass1), 4 (Bass2), 5 (Discant2/Hi), 6 (Discant3/Lo), 10 (Drums), 12 (Sample), 13 (Discant4/Split Channel)
-of each patch key (the white ones on a piano accordion) and how the patch was named.
-i used it to print me a table to lookup the sounds i prepared.
+This Java tool reads Roland Blueline patch-bank data and exports it as CSV. Run
+`CreateCommaSeparatedList` without arguments to open the graphical interface,
+choose a `.bnk` input file and select the CSV output location. The export lists
+each patch's key, note, name, and the channels Discant1, Chords, Bass1, Bass2,
+D2/Hi, D3/Lo, Drums, Sample, and D4/Split in separate columns.
+
+The project requires Java 25; use the included Gradle wrapper to build and test.
+
+The command-line mode remains available by passing a bank filename as the first
+argument; it writes the CSV to standard output.

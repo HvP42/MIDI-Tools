@@ -11,13 +11,14 @@ cd MIDI-Tools
 ./gradlew classes
 ```
 
-- This project uses the Gradle 7.2 wrapper and Java 17 source/target compatibility.
-- Use a JDK 17-compatible runtime. The repository's Gradle 7.2 wrapper is not compatible with the JDK 25 runtime.
+- This project uses the Gradle 9.9.4 wrapper and a Java 25 toolchain.
+- Use JDK 25 to build and test the project.
 - Run one test class:
 
 ```bash
 ./gradlew test --tests 'de.vanpeeheinz.midi.blueline.reader.BluelinePatchReaderTest'
 ./gradlew test --tests 'de.vanpeeheinz.midi.blueline.reader.BluelinePatchBankReaderTest'
+./gradlew test --tests 'de.vanpeeheinz.midi.blueline.reader.PatchCsvExporterTest'
 ```
 
 - Test reports are written under `MIDI-Tools/build/reports/tests/test/`.
@@ -32,7 +33,7 @@ The binary format pipeline is:
 1. `BluelinePatchReader` reads one 512-byte `.ptc` patch file or wraps an existing 512-byte buffer.
 2. `Patch` is the normalized record for one patch, including patch name and MIDI MSB/LSB/program-change values.
 3. `BluelinePatchBankReader` repeatedly reads 512-byte records from a `.bnk` file and returns a `List<Patch>`.
-4. `CreateCommaSeparatedList` is the executable entry point: it accepts a bank filename as the first argument and prints a key/patch/details CSV to stdout.
+4. `CreateCommaSeparatedList` is the executable entry point: without arguments it opens the GUI; with a bank filename as the first argument it prints CSV to stdout.
 
 The main package is `de.vanpeeheinz.midi.blueline.reader`. Tests use JUnit Jupiter and AssertJ. Test fixtures are the binary `.ptc` and `.bnk` files in `src/test/resources/de/vanpeeheinz/midi/blueline/reader/`.
 
