@@ -28,6 +28,7 @@ final class PatchBankExportFrame extends JFrame {
 	PatchBankExportFrame() {
 		super("Blueline Patch CSV Export");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		outputPath.setText("patches.csv");
 
 		JPanel paths = new JPanel(new BorderLayout(0, 10));
 		paths.setBorder(BorderFactory.createEmptyBorder(12, 12, 8, 12));
@@ -81,7 +82,7 @@ final class PatchBankExportFrame extends JFrame {
 	private void export() {
 		try {
 			Path input = Path.of(inputPath.getText().trim()).toAbsolutePath().normalize();
-			Path output = Path.of(outputPath.getText().trim()).toAbsolutePath().normalize();
+			Path output = resolveOutputPath(Path.of(outputPath.getText().trim()));
 			if (!Files.isRegularFile(input) || !Files.isReadable(input)) {
 				showError("Die Eingabedatei ist nicht lesbar.");
 				return;
@@ -90,21 +91,26 @@ final class PatchBankExportFrame extends JFrame {
 				showError("Eingabe- und Ausgabedatei müssen verschieden sein.");
 				return;
 			}
-			if (Files.exists(output) && JOptionPane.showConfirmDialog(this,
-					"Die Ausgabedatei existiert bereits. Überschreiben?", "Datei überschreiben",
-					JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
-				return;
-			}
-
-			List<Patch> patches = new BluelinePatchBankReader(input.toString()).process();
-			try (BufferedWriter writer = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
-				PatchCsvExporter.writeCsv(patches, writer);
-			}
-			JOptionPane.showMessageDialog(this, patches.size() + " Patches wurden nach " + output + " exportiert.",
+			int patchCount = exportPatchBank(input, output);
+			JOptionPane.showMessageDialog(this, patchCount + " Patches wurden nach " + output + " exportiert.",
 					"Export abgeschlossen", JOptionPane.INFORMATION_MESSAGE);
 		} catch (IOException | InvalidPathException e) {
 			showError("Export fehlgeschlagen: " + e.getMessage());
 		}
+	}
+
+	static int exportPatchBank(Path input, Path output) throws IOException {
+		output = resolveOutputPath(output);
+		List<Patch> patches = new BluelinePatchBankReader(input.toString()).process();
+		try (BufferedWriter writer = Files.newBufferedWriter(output, StandardCharsets.UTF_8)) {
+			PatchCsvExporter.writeCsv(patches, writer);
+		}
+		return patches.size();
+	}
+
+	private static Path resolveOutputPath(Path output) {
+		Path normalized = output.toAbsolutePath().normalize();
+		return Files.isDirectory(normalized) ? normalized.resolve("patches.csv") : normalized;
 	}
 
 	private void showError(String message) {
